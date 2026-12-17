@@ -105,6 +105,19 @@ def build_dashboard_snapshot(record: ZaigongRecord) -> dict:
     }
 
 
+def previous_daily_record(current, older_records):
+    """选择同年度上一业务日的最新版本，兼容没有业务日期的旧记录。"""
+    current_date = period_of(current).get("business_date")
+    if not current_date:
+        return older_records[0] if older_records else None
+
+    for record in older_records:
+        day = period_of(record).get("business_date")
+        if day and day[:4] == current_date[:4] and day < current_date:
+            return record
+    return None
+
+
 @router.post("/upload")
 async def upload_excel(file: UploadFile = File(...), target: float = Query(503.0), business_date: str | None = None):
     """
@@ -292,7 +305,7 @@ async def update_target_value(record_id: int, target: float = Query(..., gt=0, a
 @router.get("/history/{record_id}")
 async def get_history_snapshot(record_id: int):
     """
-    获取指定历史记录的完整快照，并附带该记录上一版数据用于对比。
+    获取指定历史记录的完整快照，并附带上一业务日的快照用于对比。
     """
     db = get_db()
     try:
@@ -312,7 +325,7 @@ async def get_history_snapshot(record_id: int):
             )
 
         current_record = all_records[current_index]
-        previous_record = all_records[current_index + 1] if current_index + 1 < len(all_records) else None
+        previous_record = previous_daily_record(current_record, all_records[current_index + 1:])
 
         return {
             "success": True,
@@ -330,7 +343,7 @@ async def compare_with_previous():
     """
     获取最近一次数据，用于对比
     - latest: 数据库中最新业务日期的记录
-    - previous: 业务日期排序的前一个版本
+    - previous: 同年度上一业务日的最新版本
     """
     db = get_db()
     try:
@@ -343,8 +356,7 @@ async def compare_with_previous():
         # 获取当前业务期间的最新版本
         latest = all_records[0]
 
-        # 获取前一个版本
-        previous = all_records[1] if len(all_records) > 1 else None
+        previous = previous_daily_record(latest, all_records[1:])
 
         result = {
             "latest": {

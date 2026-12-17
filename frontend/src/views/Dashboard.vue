@@ -280,7 +280,9 @@
                     <th class="num">本年支出</th>
                     <th class="num">结转额</th>
                     <th class="num">待收货</th>
-                    <th class="num">支出变化</th>
+                    <th class="num">
+                      支出变化<span v-if="managerComparisonDate" class="manager-compare-date">{{ managerComparisonDate }}</span>
+                    </th>
                     <th>转固率</th>
                   </tr>
                 </thead>
@@ -724,10 +726,15 @@ const managerProgressTop5 = computed(() => {
 })
 
 // ── Per-manager trend (较上期) ──
+const managerComparisonDate = computed(() => {
+  const source = comparisonSource.value
+  const period = source?.period || source?.dashboard?.period || source?.metrics?.period
+  const date = period?.business_date?.match(/^\d{4}-(\d{2})-(\d{2})$/)
+  return date ? `较${Number(date[1])}月${Number(date[2])}日` : ''
+})
+
 const managerTrendMap = computed(() => {
-  const source = previousData.value
-  if (!source) return new Map()
-  const prevSummary = source.dashboard?.summary || source.summary || []
+  const prevSummary = getSourceSummary(comparisonSource.value)
   return new Map(prevSummary.map(item =>
     [item.manager || item['工程管理员'], Number(item.capital || item['本年累计资本性支出'] || 0)]
   ))
@@ -1137,20 +1144,29 @@ async function processFile(file) {
 async function onViewHistorySnapshot(recordId) {
   const snapshot = await viewHistorySnapshot(recordId)
   if (snapshot) {
-    globalData.applyZaigongSnapshot(snapshot.current)
+    globalData.applyZaigongSnapshot(snapshot.current, snapshot.previous)
     applyHistorySnapshot(snapshot.current, snapshot.previous)
   }
 }
 
 async function fetchCompareData() {
+  if (isViewingHistory.value || props.snapshotLabel) return
+  const current = dashboard.value
+  if (current?.previous_snapshot !== undefined) {
+    previousData.value = current.previous_snapshot
+    return
+  }
+  previousData.value = null
   try {
     const result = await getCompare()
+    if (dashboard.value !== current || isViewingHistory.value || props.snapshotLabel) return
     if (result.success && result.data) {
-      if (isViewingHistory.value || props.snapshotLabel) return
       if (result.data.latest && !dashboard.value?.record_id) currentRecordId.value = result.data.latest.id
       previousData.value = result.data.previous || null
-    } else { previousData.value = null }
-  } catch (error) { console.error('获取对比数据失败:', error); previousData.value = null }
+    }
+  } catch (error) {
+    console.error('获取对比数据失败:', error)
+  }
 }
 
 async function restoreLatestView() {
@@ -1300,7 +1316,11 @@ watch(
       isViewingHistory.value = Boolean(props.snapshotLabel)
       snapshotDisplayDate.value = props.snapshotLabel ? props.analysisDate : null
       fourClassWarningsLocal.value = null
-      await fetchCompareData()
+      if (isViewingHistory.value) {
+        previousData.value = newData.previous_snapshot ?? null
+      } else {
+        await fetchCompareData()
+      }
     }
   },
   { immediate: true }
@@ -1407,6 +1427,7 @@ onUnmounted(() => {
 .tbl tbody tr:last-child td { border-bottom: none; }
 .tbl tbody tr:hover { background: var(--surface-2); }
 .tbl .num, .tbl td.num, .tbl th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.manager-compare-date { display: block; margin-top: 2px; font-size: 10.5px; letter-spacing: normal; }
 .tbl .col-name { font-weight: 500; }
 .tbl .muted { color: var(--ink-3); }
 .tbl .link { cursor: pointer; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; transition: all 120ms; }

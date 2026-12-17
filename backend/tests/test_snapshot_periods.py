@@ -85,6 +85,26 @@ async def test_backfill_does_not_replace_current_period(system):
 
 
 @pytest.mark.asyncio
+async def test_engineering_trends_use_latest_version_of_previous_business_day(system):
+    client, _ = system
+    previous_first = await upload_z(client, '2026-12-16', 150)
+    first = await upload_z(client, '2026-12-17', 160)
+    latest = await upload_z(client, '2026-12-17', 160)
+    previous_latest = await upload_z(client, '2026-12-16', 155)
+
+    comparison = (await client.get('/z/compare')).json()['data']
+    assert comparison['latest']['id'] == latest
+    assert comparison['previous']['id'] == previous_latest
+
+    for record_id in (first, latest):
+        history = (await client.get(f'/z/history/{record_id}')).json()['data']
+        assert history['current']['id'] == record_id
+        assert history['previous']['id'] == previous_latest
+    history = (await client.get(f'/z/history/{previous_first}')).json()['data']
+    assert history['previous'] is None
+
+
+@pytest.mark.asyncio
 async def test_refresh_and_target_edit_do_not_mutate_snapshots(system):
     client, _ = system
     z1 = await upload_z(client)

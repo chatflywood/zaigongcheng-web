@@ -14,7 +14,8 @@
     "electron:dev": "NODE_ENV=development electron .",
     "electron:build": "vite build && electron-builder --mac --dir",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "build:panel": "VITE_API_BASE=/zaigongcheng-panel/api vite build --base=/zaigongcheng-panel/ --outDir dist-panel"
   },
   "dependencies": {
     "axios": "^1.19.0",

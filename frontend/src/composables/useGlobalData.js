@@ -119,8 +119,8 @@ function onZaigongWarningsUpdate(warnings) {
 
 // ── 快照加载 ──
 
-function applyZaigongSnapshot(cur) {
-  zaigongData.value = { ...cur.dashboard, record_id: cur.id }
+function applyZaigongSnapshot(cur, previous = null) {
+  zaigongData.value = { ...cur.dashboard, record_id: cur.id, previous_snapshot: previous }
   zaigongDate.value = cur.period?.business_date || '日期未确认'
   zaigongSnapshotLabel.value = '当前查看：历史快照（上传当时计算结果，不可变）'
   zaigongFourClassWarnings.value = cur.four_class_warnings || null
@@ -134,7 +134,9 @@ function applyBudgetSnapshot(cur) {
 
 async function openZaigongSnapshot(recordId) {
   const result = await getHistorySnapshot(recordId)
-  if (result.success && result.data?.current) applyZaigongSnapshot(result.data.current)
+  if (result.success && result.data?.current) {
+    applyZaigongSnapshot(result.data.current, result.data.previous)
+  }
 }
 
 async function openBudgetSnapshot(recordId) {
@@ -158,8 +160,9 @@ async function loadLatestDataOnMount() {
       const snapshot = await getHistorySnapshot(latestRecord.id)
       if (snapshot.success && snapshot.data?.current) {
         const cur = snapshot.data.current
-        zaigongData.value = cur.dashboard
-        zaigongLatestData.value = cur.dashboard
+        const data = { ...cur.dashboard, previous_snapshot: snapshot.data.previous ?? null }
+        zaigongData.value = data
+        zaigongLatestData.value = data
         zaigongLatestRecordId.value = cur.id
         zaigongDate.value = cur.period?.business_date || (cur.file_date ? formatFileDate(cur.file_date) : "日期未确认")
         zaigongLatestDate.value = zaigongDate.value

@@ -132,7 +132,7 @@ onUnmounted(() => {
       </div>
 
       <nav class="sidebar-nav">
-        <div class="side-section">
+        <div class="side-section" data-group="nav">
           <div class="side-label">分析</div>
           <div class="side-link"
             :class="{ active: currentRouteName === 'key-indicators', disabled: !canShowKeyIndicators }"
@@ -150,34 +150,34 @@ onUnmounted(() => {
             <span>预算立项</span>
           </div>
         </div>
-        <div class="side-section">
+        <div class="side-section" data-group="nav">
           <div class="side-label">档案</div>
           <div class="side-link" :class="{ active: currentRouteName === 'archive' }" @click="switchView('archive')">
             <svg class="side-icn" viewBox="0 0 16 16" fill="none"><rect x="2" y="5" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M2 5l2-3h8l2 3M6 8.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <span>数据档案</span>
           </div>
         </div>
-        <div class="side-section">
+        <div class="side-section" data-group="tools">
           <div class="side-label">工具</div>
-          <div class="side-link" :class="{ disabled: !zaigongLatestRecordId }" @click="zaigongLatestRecordId && handleGenerateBrief()">
+          <div class="side-link" title="手机简报" :class="{ disabled: !zaigongLatestRecordId }" @click="zaigongLatestRecordId && handleGenerateBrief()">
             <svg class="side-icn" viewBox="0 0 16 16" fill="none"><rect x="4" y="1.5" width="8" height="13" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M6 5h4M6 7.5h4M6 10h2.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
             <span>{{ briefGenerating ? '生成中…' : '手机简报' }}</span>
           </div>
-          <div class="side-link" :class="{ disabled: !notifyConfigured || !zaigongLatestRecordId }" @click="notifyConfigured && zaigongLatestRecordId && handleNavPush()">
+          <div class="side-link" title="推送播报" :class="{ disabled: !notifyConfigured || !zaigongLatestRecordId }" @click="notifyConfigured && zaigongLatestRecordId && handleNavPush()">
             <svg class="side-icn" viewBox="0 0 16 16" fill="none"><path d="M14 2L7.5 8.5M14 2L10 14l-2.5-5.5L2 6l12-4z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <span>{{ navPushing ? '推送中…' : '推送播报' }}</span>
             <span v-if="!notifyConfigured" class="side-wip">未配置</span>
           </div>
-          <div class="side-link" @click="openDataManager">
+          <div class="side-link" title="数据管理" @click="openDataManager">
             <svg class="side-icn" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h12M2 12h7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="12.5" cy="12.5" r="2.5" stroke="currentColor" stroke-width="1.2"/><path d="M12.5 11.5v1l.7.7" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
             <span>数据管理</span>
             <span class="side-badge-dot" :class="{ ok: zaigongLatestData && budgetLatestData }"></span>
           </div>
-          <div class="side-link" @click="openHistoryCenter">
+          <button type="button" class="side-link" title="上传历史" aria-label="上传历史" @click="openHistoryCenter">
             <svg class="side-icn" viewBox="0 0 16 16" fill="none"><path d="M2 5h12v9H2V5zM2 5V3h12v2M5 2v3M11 2v3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
             <span>上传历史</span>
-          </div>
-          <div class="side-link" @click="openNotifyModal">
+          </button>
+          <div class="side-link" title="通知设置" @click="openNotifyModal">
             <svg class="side-icn" viewBox="0 0 16 16" fill="none"><path d="M12 5a4 4 0 0 0-8 0c0 5-2 6-2 6h12s-2-1-2-6M9 13.5a1 1 0 0 1-2 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
             <span>通知设置</span>
             <span v-if="notifyConfigured" class="side-dot ok"></span>
@@ -514,6 +514,7 @@ onUnmounted(() => {
 .side-section { display: flex; flex-direction: column; gap: 1px; }
 .side-label { font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-4); padding: 0 8px 6px; }
 .side-link { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: var(--r-md); font-size: 13px; color: var(--ink-2); cursor: pointer; user-select: none; transition: background 0.12s, color 0.12s; }
+button.side-link { border: 0; background: transparent; font-family: inherit; line-height: inherit; }
 .side-link:hover:not(.disabled) { background: rgba(31,29,24,0.04); color: var(--ink); }
 .side-link.active { background: rgba(31,29,24,0.06); color: var(--ink); font-weight: 500; }
 .side-link.disabled { opacity: 0.4; cursor: default; }
@@ -759,4 +760,125 @@ onUnmounted(() => {
 .notify-btn-save { padding: 6px 18px; font-size: 12.5px; border: none; border-radius: var(--r-md); background: var(--ink); color: var(--surface); cursor: pointer; font-weight: 600; font-family: inherit; }
 .notify-btn-save:hover:not(:disabled) { background: var(--ink-2); }
 .notify-btn-test:disabled, .notify-btn-save:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ── 嵌入模式（DSH 侧栏面板）：左侧栏 → 顶部导航条 ──
+   版式：左边杂志式页面标签（选中项一条强调色短横落在分隔线上），右边收拢的工具区。
+   面板顶栏已经有应用名和状态，这里不再重复品牌块。 */
+html.dsh-embedded,
+html.dsh-embedded body { height: 100%; overflow: hidden; }
+html.dsh-embedded #app {
+  height: 100vh;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+/* 导航条本体：与内容同底色，只留一条细线，克制不加重 */
+html.dsh-embedded .app-sidebar {
+  position: relative;
+  top: auto;
+  box-sizing: border-box;
+  height: 42px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0 18px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: var(--paper);
+  border-right: 0;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: none;
+}
+html.dsh-embedded .app-sidebar::-webkit-scrollbar { display: none; }
+html.dsh-embedded .sidebar-brand { display: none; }
+html.dsh-embedded .sidebar-foot { display: none; }
+
+html.dsh-embedded .sidebar-nav {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  align-self: stretch;
+  gap: 0;
+  min-width: 0;
+}
+html.dsh-embedded .side-section { display: flex; flex-direction: row; align-items: stretch; }
+html.dsh-embedded .side-label { display: none; }
+
+/* 页面标签 */
+html.dsh-embedded .side-section[data-group='nav'] { flex: 0 0 auto; gap: 2px; }
+html.dsh-embedded .side-section[data-group='nav'] .side-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+html.dsh-embedded .side-section[data-group='nav'] .side-link:hover:not(.disabled) {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+html.dsh-embedded .side-section[data-group='nav'] .side-link.active {
+  background: transparent;
+  color: var(--ink);
+  font-weight: 600;
+}
+html.dsh-embedded .side-section[data-group='nav'] .side-link.active::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+html.dsh-embedded .side-section[data-group='nav'] .side-icn { opacity: 0.6; }
+html.dsh-embedded .side-section[data-group='nav'] .side-link:hover .side-icn,
+html.dsh-embedded .side-section[data-group='nav'] .side-link.active .side-icn { opacity: 1; }
+
+/* 工具：靠右收拢，保留「工具」小标题作为分区标记 */
+html.dsh-embedded .side-section[data-group='tools'] {
+  margin-left: auto;
+  align-items: center;
+  gap: 0;
+  padding-left: 16px;
+  border-left: 1px solid var(--line);
+}
+html.dsh-embedded .side-section[data-group='tools'] .side-link {
+  padding: 4px 7px;
+  border-radius: 5px;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+html.dsh-embedded .side-section[data-group='tools'] .side-link:hover:not(.disabled) {
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+html.dsh-embedded .side-section[data-group='tools'] .side-wip { display: none; }
+html.dsh-embedded .side-dot,
+html.dsh-embedded .side-badge-dot { margin-left: 1px; }
+html.dsh-embedded .side-section[data-group='tools'] .side-icn { width: 13px; height: 13px; opacity: 0.75; }
+html.dsh-embedded .side-section[data-group='tools'] .side-link:hover:not(.disabled) .side-icn { opacity: 1; }
+
+html.dsh-embedded .app-canvas { min-height: 0; }
+
+/* 中等宽度：工具只留图标，靠 title 兜底识别 */
+@media (max-width: 1120px) {
+  html.dsh-embedded .side-section[data-group='tools'] .side-link > span:not(.side-dot):not(.side-badge-dot):not(.side-wip) { display: none; }
+  html.dsh-embedded .side-section[data-group='tools'] .side-link { padding: 6px 7px; }
+  html.dsh-embedded .side-section[data-group='tools'] { padding-left: 12px; }
+}
+/* 窄窗口：标签更紧凑，仍保留文字 */
+@media (max-width: 920px) {
+  html.dsh-embedded .side-section[data-group='nav'] .side-link { padding: 0 8px; gap: 5px; font-size: 12px; }
+  html.dsh-embedded .side-section[data-group='nav'] .side-link.active::after { left: 8px; right: 8px; }
+}
 </style>

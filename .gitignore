@@ -8,6 +8,7 @@ zaigongcheng-handoff.zip
 
 # Build output
 frontend/dist/
+frontend/dist-panel/
 
 # Environment
 .env

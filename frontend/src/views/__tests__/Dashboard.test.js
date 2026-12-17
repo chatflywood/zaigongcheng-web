@@ -782,3 +782,42 @@ it('历史快照的明细记录 ID 不会被最新版本覆盖，历史目标不
   expect(wrapper.find('.target-edit-btn').exists()).toBe(false)
   wrapper.unmount()
 })
+
+it('从全局历史切换快照时，管理员支出变化使用对应的对比日期', async () => {
+  const gd = globalData.useGlobalData()
+  const current = makeDashboardData({ record_id: 198 })
+  const previous = makeDashboardData({
+    summary: [{ manager: '张三', capital: 186.67 }],
+  })
+  const previousSnapshot = { id: 197, dashboard: previous, period: { business_date: '2026-12-16' } }
+  gd.zaigongLatestData.value = makeDashboardData({ record_id: 199, previous_snapshot: previousSnapshot })
+  api.getHistorySnapshot.mockResolvedValueOnce({
+    success: true,
+    data: {
+      current: { id: 198, dashboard: current, period: { business_date: '2026-12-17' } },
+      previous: previousSnapshot,
+    },
+  })
+  await gd.openZaigongSnapshot(198)
+
+  const wrapper = mountDashboard()
+  await flushPromises()
+  expect(wrapper.vm.currentRecordId).toBe(198)
+  expect(wrapper.get('.manager-card th .manager-compare-date').text()).toBe('较12月16日')
+  expect(wrapper.find('.manager-card tbody tr').text()).toContain('↑13.3')
+
+  api.getHistorySnapshot.mockResolvedValueOnce({
+    success: true,
+    data: { current: previousSnapshot, previous: null },
+  })
+  await gd.openZaigongSnapshot(197)
+  await flushPromises()
+  expect(wrapper.vm.currentRecordId).toBe(197)
+  expect(wrapper.find('.manager-compare-date').exists()).toBe(false)
+
+  gd.onZaigongRestoreLatest()
+  await flushPromises()
+  expect(wrapper.vm.currentRecordId).toBe(199)
+  expect(wrapper.get('.manager-card th .manager-compare-date').text()).toBe('较12月16日')
+  wrapper.unmount()
+})
